@@ -1,4 +1,4 @@
-I like the mod, original creator seems MIA for years now, decided to fix it.
+I like the mod, original creator seems MIA, decided to fix it.
 I'm no coder by any means, used Cluade to fix the code, tested on ONI and all looks good.
 
 *Visual Studio was used to compile the code.
