@@ -1,0 +1,7 @@
+D:\ONI-DEV\AGC\bin\Release\net48\AutomaticGeyserCalculation.dll
+D:\ONI-DEV\AGC\bin\Release\net48\AutomaticGeyserCalculation.pdb
+D:\ONI-DEV\AGC\obj\Release\net48\AutomaticGeyserCalculation.csproj.AssemblyReference.cache
+D:\ONI-DEV\AGC\obj\Release\net48\AutomaticGeyserCalculation.GeneratedMSBuildEditorConfig.editorconfig
+D:\ONI-DEV\AGC\obj\Release\net48\AutomaticGeyserCalculation.csproj.CoreCompileInputs.cache
+D:\ONI-DEV\AGC\obj\Release\net48\AutomaticGeyserCalculation.dll
+D:\ONI-DEV\AGC\obj\Release\net48\AutomaticGeyserCalculation.pdb

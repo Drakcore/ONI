@@ -1,0 +1,3 @@
+D:\ONI-DEV\AGC\obj\Release\net472\AutomaticGeyserCalculation.csproj.AssemblyReference.cache
+D:\ONI-DEV\AGC\obj\Release\net472\AutomaticGeyserCalculation.GeneratedMSBuildEditorConfig.editorconfig
+D:\ONI-DEV\AGC\obj\Release\net472\AutomaticGeyserCalculation.csproj.CoreCompileInputs.cache
