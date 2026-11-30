@@ -1,0 +1,3 @@
+I like the mod, original creator seems MIA for years now, decided to fix it.
+I'm no coder by any means, used Cluade to fix the code, tested on ONI and all looks good.
+If the original creator comes back and updates their mod or if someone wants to take over the project, you have my support 100%.
