@@ -1,7 +1,10 @@
 I like the mod, original creator seems MIA for years now, decided to fix it.
 I'm no coder by any means, used Cluade to fix the code, tested on ONI and all looks good.
+
 *Visual Studio was used to compile the code.
+
 *Steam workshop "AGC-AutomaticGeyserCalculation" and "ONI-DEV" files before compile.
+
 If the original creator comes back and updates their mod or if someone wants to take over the project, you have my support 100%.
 
 Original github. : https://github.com/yobbobandana/oni_mods
