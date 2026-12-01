@@ -1,0 +1,167 @@
+--- a/RationalPriority.cs
++++ b/RationalPriority.cs
+@@ -64,9 +64,29 @@
+     // this just does the default thing
+     public class RationalPriority : UserMod2
+     {
++        // NOTE: the default UserMod2.OnLoad just calls harmony.PatchAll(), which
++        // aborts the entire mod on the first patch that fails (e.g. because Klei
++        // renamed something). Instead apply each patch class on its own, so one
++        // outdated patch gets logged and skipped rather than killing the mod.
+         public override void OnLoad(Harmony harmony)
+         {
+-            base.OnLoad(harmony);
++            foreach (System.Type type in Assembly.GetExecutingAssembly().GetTypes())
++            {
++                if (type.GetCustomAttributes(typeof(HarmonyPatch), true).Length == 0)
++                {
++                    continue;
++                }
++                try
++                {
++                    harmony.CreateClassProcessor(type).Patch();
++                }
++                catch (System.Exception e)
++                {
++                    UnityEngine.Debug.LogWarning(
++                        "[RationalPriority] Skipping patch " + type.Name + ": " + e.Message
++                    );
++                }
++            }
+         }
+     }
+     
+@@ -331,11 +351,92 @@
+     [HarmonyPatch]
+     public class FetchComparisonPatch
+     {
+-        static MethodInfo TargetMethod()
++        static MethodBase cachedTarget = null;
++        static bool searched = false;
++
++        // true if m looks like: int X(GlobalChoreProvider.Fetch, GlobalChoreProvider.Fetch)
++        static bool IsFetchComparison(MethodInfo m)
++        {
++            if (m == null || m.ReturnType != typeof(int)) { return false; }
++            ParameterInfo[] ps = m.GetParameters();
++            return ps.Length == 2
++                && ps[0].ParameterType == typeof(GlobalChoreProvider.Fetch)
++                && ps[1].ParameterType == typeof(GlobalChoreProvider.Fetch);
++        }
++
++        // Klei has renamed/moved this class before, and the old lookup crashed
++        // the whole mod with a NullReferenceException when it vanished.
++        // So: try the old name (public OR non-public), then any nested
++        // IComparer<Fetch>, then a single unambiguous (Fetch, Fetch) -> int
++        // method (e.g. a lambda). If nothing is found, return null and skip.
++        static MethodBase FindTarget()
++        {
++            if (searched) { return cachedTarget; }
++            searched = true;
++
++            const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic
++                | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
++            const BindingFlags types = BindingFlags.Public | BindingFlags.NonPublic;
++            System.Type provider = typeof(GlobalChoreProvider);
++
++            // 1. the original name
++            System.Type named = provider.GetNestedType("FetchComparer", types);
++            if (named != null)
++            {
++                MethodInfo m = named.GetMethod("Compare", all);
++                if (IsFetchComparison(m)) { cachedTarget = m; return m; }
++            }
++
++            // 2. any nested type implementing IComparer<Fetch>
++            foreach (System.Type nested in provider.GetNestedTypes(types))
++            {
++                if (!typeof(IComparer<GlobalChoreProvider.Fetch>).IsAssignableFrom(nested))
++                {
++                    continue;
++                }
++                MethodInfo m = nested.GetMethod("Compare", all);
++                if (IsFetchComparison(m)) { cachedTarget = m; return m; }
++            }
++
++            // 3. exactly one (Fetch, Fetch) -> int method anywhere in the class
++            //    or its nested types (covers compiler-generated lambdas)
++            List<MethodInfo> candidates = new List<MethodInfo>();
++            foreach (MethodInfo m in provider.GetMethods(all))
++            {
++                if (IsFetchComparison(m)) { candidates.Add(m); }
++            }
++            foreach (System.Type nested in provider.GetNestedTypes(types))
++            {
++                foreach (MethodInfo m in nested.GetMethods(all))
++                {
++                    if (IsFetchComparison(m)) { candidates.Add(m); }
++                }
++            }
++            if (candidates.Count == 1)
++            {
++                cachedTarget = candidates[0];
++            }
++            return cachedTarget;
++        }
++
++        // Harmony calls this first; returning false skips the patch cleanly.
++        static bool Prepare()
++        {
++            if (FindTarget() == null)
++            {
++                UnityEngine.Debug.LogWarning(
++                    "[RationalPriority] Could not find the fetch comparer in "
++                    + "GlobalChoreProvider (game update?). Skipping FetchComparisonPatch; "
++                    + "fetch sorting will use the base game comparison."
++                );
++                return false;
++            }
++            return true;
++        }
++
++        static MethodBase TargetMethod()
+         {
+-            return typeof(GlobalChoreProvider)
+-                .GetNestedType("FetchComparer", BindingFlags.NonPublic)
+-                .GetMethod("Compare");
++            return FindTarget();
+         }
+         
+         // completely overriding this as it probably runs frequently
+@@ -364,10 +465,33 @@
+     public class CollectSortedClearablesOverride
+     {
+         // we have to look this up, but that's okay
+-        static MethodInfo TargetMethod()
++        static MethodBase FindTarget()
++        {
++            System.Type manager = AccessTools.TypeByName("ClearableManager");
++            if (manager == null) { return null; }
++            // the Prefix below injects these two fields, so they must exist
++            if (AccessTools.Field(manager, "markedClearables") == null) { return null; }
++            if (AccessTools.Field(manager, "sortedClearables") == null) { return null; }
++            return AccessTools.Method(manager, "CollectAndSortClearables");
++        }
++
++        // returning false makes Harmony skip this patch instead of throwing
++        static bool Prepare()
++        {
++            if (FindTarget() == null)
++            {
++                UnityEngine.Debug.LogWarning(
++                    "[RationalPriority] ClearableManager.CollectAndSortClearables not found "
++                    + "or changed (game update?). Skipping CollectSortedClearablesOverride."
++                );
++                return false;
++            }
++            return true;
++        }
++
++        static MethodBase TargetMethod()
+         {
+-            return AccessTools.TypeByName("ClearableManager")
+-                .GetMethod("CollectAndSortClearables");
++            return FindTarget();
+         }
+         
+         // this structure must absolutely match that in ClearableManager
