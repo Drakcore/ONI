@@ -4,7 +4,7 @@ If the original creators comes back and updates their mod or if someone wants to
 
 
 
-AGC-Automatic Geyser Calculation
+---AGC-Automatic Geyser Calculation---
 
 Original github. : https://github.com/yobbobandana/oni_mods
 
@@ -14,7 +14,7 @@ My Steam mode page. : https://steamcommunity.com/sharedfiles/filedetails/?id=384
 
 
 
-RP-Rational Priority
+---RP-Rational Priority---
 
 Original github. : https://github.com/yobbobandana/oni_mods
 
