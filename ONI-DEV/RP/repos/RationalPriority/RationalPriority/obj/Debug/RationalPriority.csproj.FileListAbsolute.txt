@@ -1,0 +1,6 @@
+C:\Users\drakcore\source\repos\RationalPriority\RationalPriority\bin\Debug\RationalPriority.dll
+C:\Users\drakcore\source\repos\RationalPriority\RationalPriority\bin\Debug\RationalPriority.pdb
+C:\Users\drakcore\source\repos\RationalPriority\RationalPriority\obj\Debug\RationalPriority.csproj.AssemblyReference.cache
+C:\Users\drakcore\source\repos\RationalPriority\RationalPriority\obj\Debug\RationalPriority.csproj.CoreCompileInputs.cache
+C:\Users\drakcore\source\repos\RationalPriority\RationalPriority\obj\Debug\RationalPriority.dll
+C:\Users\drakcore\source\repos\RationalPriority\RationalPriority\obj\Debug\RationalPriority.pdb
